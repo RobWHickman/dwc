@@ -1,15 +1,16 @@
 "use strict";
 const KEY = "dwc-2027-ticks";
+const RATINGS = "dwc-2027-ratings"; // kept apart, so an accidental untick keeps the stars
 const W = 390, H = 500, M = 111320;
 const deck = document.getElementById("deck");
 const jump = document.getElementById("jump");
-let ticks = load(), taps = [], cards = [], here = null;
+let ticks = load(KEY), ratings = load(RATINGS), taps = [], cards = [], here = null;
 
-function load() {
-  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
 }
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(ticks)); }
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
   catch { alert("This browser is not saving ticks (private mode?)."); }
 }
 
@@ -48,7 +49,13 @@ function build(card, i) {
     tick.onclick = () => toggle(t.id);
     const go = el("a", { textContent: "go", target: "_blank", rel: "noopener noreferrer",
       href: `https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lon}` });
-    const li = el("li", {}, el("b", { textContent: n + 1 }), el("span", { textContent: t.name }), go, tick);
+    const stars = el("div", { className: "stars", role: "group", ariaLabel: `Rating for ${t.name}` });
+    for (let s = 1; s <= 5; s++) {
+      const star = el("button", { textContent: "★", ariaLabel: `${s} of 5 stars` });
+      star.onclick = () => rate(t.id, s);
+      stars.append(star);
+    }
+    const li = el("li", {}, el("b", { textContent: n + 1 }), el("span", { textContent: t.name }), go, tick, stars);
     card.items.set(t.id, li);
     list.append(li);
   });
@@ -64,15 +71,31 @@ function build(card, i) {
 function toggle(id) {
   if (ticks[id]) delete ticks[id];
   else ticks[id] = new Date().toISOString().slice(0, 10);
-  save();
+  save(KEY, ticks);
+  refresh();
+}
+
+// Tapping the current rating again clears it.
+function rate(id, stars) {
+  if (ratings[id] === stars) delete ratings[id];
+  else ratings[id] = stars;
+  save(RATINGS, ratings);
   refresh();
 }
 
 function refresh() {
-  for (const card of cards) {
+  for (const [i, card] of cards.entries()) {
     const done = card.taps.filter(t => ticks[t.id]).length;
     card.count.textContent = `${done} of ${card.taps.length} stamped`;
-    for (const [id, li] of card.items) li.classList.toggle("done", !!ticks[id]);
+    jump.options[i].textContent = `${card.title} · ${done}/${card.taps.length}`;
+    for (const [id, li] of card.items) {
+      li.classList.toggle("done", !!ticks[id]);
+      li.querySelectorAll(".stars button").forEach((b, n) => {
+        const on = n < (ratings[id] || 0);
+        b.classList.toggle("on", on);
+        b.ariaPressed = String(on);
+      });
+    }
     if (card.drawing !== undefined) draw(card);
   }
 }
