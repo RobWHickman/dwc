@@ -15,7 +15,17 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/build_data.py
-      - run: python scripts/build_maps.py
+      - run: pip install osmium==4.*
+      - name: Download map extracts
+        run: |
+          mkdir -p "$RUNNER_TEMP/osm"
+          for c in greater-london berkshire buckinghamshire hertfordshire surrey; do
+            curl -fsSL --retry 5 -o "$RUNNER_TEMP/osm/$c.osm.pbf" \
+              "https://download.geofabrik.de/europe/united-kingdom/england/$c-latest.osm.pbf" ||
+            curl -fsSL --retry 5 -o "$RUNNER_TEMP/osm/$c.osm.pbf" \
+              "https://download.geofabrik.de/europe/great-britain/england/$c-latest.osm.pbf"
+          done
+      - run: python scripts/build_maps.py "$RUNNER_TEMP/osm"
       - name: Commit maps
         run: |
           git config user.name "map builder"

@@ -1,8 +1,7 @@
-"""Fetch OpenStreetMap data for each area and write compact drawings to public/maps/."""
-import json, math, pathlib, sys, time, urllib.parse, urllib.request
+"""Turn regional OpenStreetMap extracts into compact per-area drawings in public/maps/."""
+import json, math, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SERVERS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
 ASPECT = 390 / 500          # width / height of the map frame
 M = 111320                  # metres per degree of latitude
 
@@ -19,33 +18,60 @@ def bbox(pts):
     return (lat0 - h / 2 / M, lon0 - w / 2 / M / k, lat0 + h / 2 / M, lon0 + w / 2 / M / k)
 
 
-def query(box, level):
-    b = ",".join(f"{v:.5f}" for v in box)
-    water = f'way[natural=water]({b});relation[natural=water]({b});way[waterway=river]({b});'
-    green = f'way[leisure~"^(park|garden|common)$"]({b});'
-    if level == "street":
-        body = (f'way[highway]({b});way[railway=rail]({b});way[building]({b});{water}{green}'
-                f'way[landuse~"^(grass|recreation_ground)$"]({b});')
-    elif level == "district":
-        body = (f'way[highway~"^(motorway|trunk|primary|secondary|tertiary)$"]({b});'
-                f'way[railway=rail]({b});{water}{green}')
-    else:  # overview
-        body = f'way[highway~"^(motorway|trunk|primary)$"]({b});way[waterway=river]({b});'
-    return f"[out:json][timeout:120];({body});out geom;"
+def wanted(t, level):
+    """Which features each level of detail draws. Water and green are handled as areas."""
+    hw = t.get("highway", "")
+    if level == "overview":
+        return hw.split("_")[0] in ("motorway", "trunk", "primary") or t.get("waterway") == "river"
+    if t.get("railway") == "rail" or t.get("waterway") == "river":
+        return True
+    if level == "district":
+        return hw.split("_")[0] in ("motorway", "trunk", "primary", "secondary", "tertiary")
+    return bool(hw) or "building" in t or is_green(t)
 
 
-def fetch(q):
-    data = urllib.parse.urlencode({"data": q}).encode()
-    for attempt in range(6):
-        url = SERVERS[attempt % len(SERVERS)]
-        try:
-            req = urllib.request.Request(url, data, {"User-Agent": "dwc-map-build (github.com/RobWHickman/dwc)"})
-            with urllib.request.urlopen(req, timeout=180) as r:
-                return json.load(r)["elements"]
-        except Exception as e:
-            print(f"  {url}: {e}; retrying", file=sys.stderr)
-            time.sleep(15 * (attempt + 1))
-    raise SystemExit("Overpass unavailable")
+def is_green(t):
+    return t.get("leisure") in ("park", "garden", "common") or t.get("landuse") in ("grass", "recreation_ground")
+
+
+def overlaps(line, box):
+    s, w, n, e = box
+    lats, lons = [p[0] for p in line], [p[1] for p in line]
+    return max(lats) >= s and min(lats) <= n and max(lons) >= w and min(lons) <= e
+
+
+def extract(files, jobs):
+    """One pass over each regional extract, sharing features out between the area maps."""
+    import osmium
+
+    found = {slug: {} for slug in jobs}   # keyed by OSM id: extracts overlap at borders
+
+    def share(key, line, tags, element):
+        for slug, (box, level) in jobs.items():
+            if key[0] == "a":
+                keep = tags.get("natural") == "water" and level != "overview"
+                keep = keep or (level != "overview" and is_green(tags))
+            else:
+                keep = wanted(tags, level)
+            if keep and overlaps(line, box):
+                found[slug][key] = element
+
+    keys = osmium.filter.KeyFilter("highway", "building", "railway", "natural", "leisure", "landuse", "waterway")
+    for path in files:
+        print("reading", path, flush=True)
+        for obj in osmium.FileProcessor(str(path)).with_areas().with_filter(keys):
+            tags = {t.k: t.v for t in obj.tags}
+            if obj.is_way():
+                line = [(n.lat, n.lon) for n in obj.nodes if n.location.valid()]
+                if len(line) > 1:
+                    share(("w", obj.id), line, tags, {"type": "way", "tags": tags,
+                          "geometry": [{"lat": a, "lon": b} for a, b in line]})
+            elif obj.is_area() and (tags.get("natural") == "water" or (not obj.from_way() and is_green(tags))):
+                for i, ring in enumerate(obj.outer_rings()):
+                    line = [(n.lat, n.lon) for n in ring]
+                    share(("a", obj.id, i), line, tags, {"type": "relation", "tags": tags,
+                          "members": [{"role": "outer", "geometry": [{"lat": a, "lon": b} for a, b in line]}]})
+    return {slug: list(v.values()) for slug, v in found.items()}
 
 
 def rings(members):
@@ -102,7 +128,7 @@ def compile_map(elements, box):
     for el in elements:
         t = el.get("tags", {})
         if el["type"] == "relation":
-            layers["water"] += [project(r) for r in rings(el.get("members", []))]
+            layers["water" if t.get("natural") == "water" else "green"] += [project(r) for r in rings(el.get("members", []))]
             continue
         line = [(p["lat"], p["lon"]) for p in el.get("geometry", []) if p]
         if len(line) < 2 or t.get("tunnel") == "yes" or t.get("area") == "yes":
@@ -111,7 +137,7 @@ def compile_map(elements, box):
         if "building" in t:
             layer = "building"
         elif t.get("natural") == "water":
-            layer = "water"
+            continue                     # drawn from the assembled area
         elif t.get("waterway") == "river":
             layer = "river"
         elif t.get("railway") == "rail":
@@ -149,27 +175,30 @@ def compile_map(elements, box):
 
 
 def main():
+    files = sorted(pathlib.Path(sys.argv[1]).glob("*.osm*"))
+    if not files:
+        raise SystemExit("usage: build_maps.py DIRECTORY_OF_OSM_EXTRACTS")
     taps = json.loads((ROOT / "public/taprooms.json").read_text())
     areas = {}
     for t in taps:
         areas.setdefault(t["slug"], []).append((t["lat"], t["lon"]))
-    jobs = {slug: (pts, None) for slug, pts in areas.items()}
+    jobs = {}
+    for slug, pts in areas.items():
+        box = bbox(pts)
+        jobs[slug] = (box, "street" if (box[2] - box[0]) * M <= 3500 else "district")
     # Overview leaves out Reading, which would shrink London to a corner.
-    jobs["all"] = ([(t["lat"], t["lon"]) for t in taps if t["lon"] > -0.7], "overview")
-    only = sys.argv[1:]
+    jobs["all"] = (bbox([(t["lat"], t["lon"]) for t in taps if t["lon"] > -0.7]), "overview")
     out = ROOT / "public/maps"
     out.mkdir(parents=True, exist_ok=True)
-    for slug, (pts, level) in jobs.items():
-        if only and slug not in only:
-            continue
-        box = bbox(pts)
-        level = level or ("street" if (box[2] - box[0]) * M <= 3500 else "district")
-        drawing = compile_map(fetch(query(box, level)), box)
+    elements = extract(files, jobs)
+    for slug, (box, level) in jobs.items():
+        drawing = compile_map(elements[slug], box)
         drawing["level"] = level
+        if not any(drawing[x] for x in ("major", "street", "building", "river")):
+            raise SystemExit(f"{slug}: nothing found, is a regional extract missing?")
         path = out / f"{slug}.json"
         path.write_text(json.dumps(drawing, separators=(",", ":")))
         print(f"{slug}: {level}, {path.stat().st_size // 1024} KB")
-        time.sleep(5)
 
 
 if __name__ == "__main__":
