@@ -20,7 +20,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/osm"
           for c in greater-london berkshire buckinghamshire hertfordshire surrey; do
-            curl -fsSL --retry 5 -o "$RUNNER_TEMP/osm/$c.osm.pbf" \
+            curl -fsSL --retry 8 --retry-all-errors --retry-delay 15 -o "$RUNNER_TEMP/osm/$c.osm.pbf" \
               "https://download.geofabrik.de/europe/united-kingdom/england/$c-latest.osm.pbf" ||
             curl -fsSL --retry 5 -o "$RUNNER_TEMP/osm/$c.osm.pbf" \
               "https://download.geofabrik.de/europe/great-britain/england/$c-latest.osm.pbf"

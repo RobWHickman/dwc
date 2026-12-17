@@ -35,3 +35,14 @@ dialog { margin: auto; width: min(320px, 90vw); padding: 16px; background: var(-
 dialog input { display: block; width: 100%; margin: 6px 0; padding: 8px; font-size: 16px; }
 dialog p { font-size: 12px; font-style: italic; margin-bottom: 10px; }
 dialog button { font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: 4px; padding: 6px 14px; }
+a.sync { display: inline-block; color: inherit; }
+/* Other pubs page */
+body.others section { flex: 1; min-height: 0; }
+.others .map { touch-action: none; aspect-ratio: auto; height: 52vh; }
+.others .map.picking { outline: 3px dashed var(--red); outline-offset: -3px; }
+.tools { display: flex; gap: 6px; justify-content: center; padding: 6px 0 0; }
+.tools button, li .drop { font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: 4px; min-height: 36px; padding: 0 12px; }
+li > button.drop { width: 30px; height: 30px; border: 0; background: none; border-radius: 4px; color: var(--red); font-size: 18px; padding: 0; }
+.others li .stars { visibility: visible; }
+.empty { font-style: italic; font-size: 13px; text-align: center; padding: 12px; }
+#add button { margin: 3px 0; }

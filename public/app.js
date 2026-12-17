@@ -66,7 +66,8 @@ function build(card, i) {
   });
   const credit = el("div", { className: "credit", textContent: "© OpenStreetMap contributors" });
   const head = el("header", {}, el("h1", { textContent: card.title }), card.count);
-  if (card.overview) head.append(el("button", { className: "sync", onclick: askPass }));
+  if (card.overview) head.append(el("button", { className: "sync", onclick: askPass }),
+    el("a", { className: "sync", href: "others.html", textContent: "Other pubs →" }));
   card.section = el("section", {}, el("div", { className: "frame" }, head, card.canvas, credit), list);
   card.section.dataset.i = i;
   deck.append(card.section);
@@ -144,7 +145,7 @@ function apply(state) {
 
 function note(text) {
   syncNote = text || syncNote;
-  const button = document.querySelector(".sync");
+  const button = document.querySelector("button.sync");
   if (button) button.textContent = `⇄ ${syncNote}`;
 }
 

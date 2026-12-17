@@ -3,7 +3,7 @@ import { DurableObject } from "cloudflare:workers";
 import taprooms from "../public/taprooms.json";
 
 const KNOWN = new Set(taprooms.map(t => String(t.id)));
-const MAX_BODY = 20000, MAX_FAILS = 10, FAIL_WINDOW = 10 * 60 * 1000;
+const MAX_PUBS = 500, MAX_BODY = 200000, MAX_FAILS = 10, FAIL_WINDOW = 10 * 60 * 1000;
 
 const reply = (body, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -35,6 +35,23 @@ function merge(state, changes) {
   return changed;
 }
 
+// Pubs that are not in the passport. The whole record is replaced by a newer one.
+function mergePubs(pubs, changes) {
+  const latest = Date.now() + 60000;
+  let changed = false;
+  for (const [id, p] of Object.entries(changes)) {
+    if (!/^[a-z0-9-]{8,40}$/.test(id) || !p || !Number.isFinite(p.at) || p.at <= 0) continue;
+    if (typeof p.name !== "string" || !p.name.trim() || p.name.length > 60) continue;
+    if (!(p.lat > 49 && p.lat < 61 && p.lon > -9 && p.lon < 2)) continue;
+    if (!Number.isInteger(p.stars) || p.stars < 0 || p.stars > 5) continue;
+    const at = Math.min(p.at, latest);
+    if (pubs[id] ? pubs[id].at >= at : Object.keys(pubs).length >= MAX_PUBS) continue;
+    pubs[id] = { name: p.name, lat: p.lat, lon: p.lon, stars: p.stars, gone: p.gone === true, at };
+    changed = true;
+  }
+  return changed;
+}
+
 export class Store extends DurableObject {
   fails = new Map(); // wrong passphrases per address
 
@@ -50,11 +67,13 @@ export class Store extends DurableObject {
     }
     const body = await request.text();
     if (body.length > MAX_BODY) return reply({ error: "too big" }, 413);
-    let changes;
-    try { changes = JSON.parse(body).changes; } catch { return reply({ error: "bad request" }, 400); }
+    let sent;
+    try { sent = JSON.parse(body) || {}; } catch { return reply({ error: "bad request" }, 400); }
     const state = (await this.ctx.storage.get("state")) || {};
-    if (merge(state, changes || {})) await this.ctx.storage.put("state", state);
-    return reply({ state });
+    if (merge(state, sent.changes || {})) await this.ctx.storage.put("state", state);
+    const pubs = (await this.ctx.storage.get("pubs")) || {};
+    if (mergePubs(pubs, sent.pubs || {})) await this.ctx.storage.put("pubs", pubs);
+    return reply({ state, pubs });
   }
 }
 

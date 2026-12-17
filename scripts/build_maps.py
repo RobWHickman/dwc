@@ -38,6 +38,11 @@ def clip(line, box):
     return runs + [run] if run else runs
 
 
+# The "other pubs" map: central London and a bit beyond, fine enough to zoom into.
+CENTRAL = bbox([(51.51 - 0.117, -0.11), (51.51 + 0.117, -0.11)])
+CENTRAL_WIDTH = 4000
+
+
 def wanted(t, level):
     """Which features each level of detail draws. Water and green are handled as areas."""
     hw = t.get("highway", "")
@@ -46,7 +51,7 @@ def wanted(t, level):
         return hw.split("_")[0] in ("motorway", "trunk", "primary") or named
     if t.get("railway") == "rail" or t.get("waterway") == "river":
         return True
-    if level == "district":
+    if level in ("district", "central"):
         return hw.split("_")[0] in ("motorway", "trunk", "primary", "secondary", "tertiary")
     return bool(hw) or "building" in t or is_green(t)
 
@@ -77,11 +82,18 @@ def extract(files, jobs):
             if keep and overlaps(line, box):
                 found[slug][key] = element
 
-    keys = osmium.filter.KeyFilter("highway", "building", "railway", "natural", "leisure", "landuse", "waterway", "boundary")
+    keys = osmium.filter.KeyFilter("highway", "building", "railway", "natural", "leisure", "landuse", "waterway", "boundary", "place")
     for path in files:
         print("reading", path, flush=True)
         for obj in osmium.FileProcessor(str(path)).with_areas().with_filter(keys):
             tags = {t.k: t.v for t in obj.tags}
+            if obj.is_node():
+                if tags.get("place") in ("suburb", "quarter") and "name" in tags and obj.location.valid():
+                    at = [(obj.location.lat, obj.location.lon)]
+                    for slug, (box, level) in jobs.items():
+                        if level == "central" and overlaps(at, box):
+                            found[slug][("n", obj.id)] = {"type": "place", "name": tags["name"], "at": at[0]}
+                continue
             if obj.is_area() and is_london(tags):
                 for i, ring in enumerate(obj.outer_rings()):
                     line = [(n.lat, n.lon) for n in ring]
@@ -141,18 +153,22 @@ def simplify(pts, tol):
     return simplify(pts[: idx + 1], tol)[:-1] + simplify(pts[idx:], tol)
 
 
-def compile_map(elements, box, level):
+def compile_map(elements, box, level, width=1000):
     s, w, n, e = box
     k = math.cos(math.radians((s + n) / 2))
-    scale = 1000 / ((e - w) * M * k)     # frame is 1000 units wide
+    scale = width / ((e - w) * M * k)    # frame is `width` units wide
 
     def project(line):
         pts = [(round((lon - w) * M * k * scale), round((n - lat) * M * scale)) for lat, lon in line]
         return [v for p in simplify(pts, 1.5) for v in p]
 
     layers = {x: [] for x in ("boundary", "green", "water", "river", "tributary", "building", "major", "street", "lane", "rail")}
-    names = {}
+    names, places = {}, []
     for el in elements:
+        if el["type"] == "place":
+            lat, lon = el["at"]
+            places.append([el["name"], round((lon - w) * M * k * scale), round((n - lat) * M * scale)])
+            continue
         if el["type"] == "boundary":
             layers["boundary"].append(project(el["geometry"]))
             continue
@@ -203,7 +219,7 @@ def compile_map(elements, box, level):
             picked.append([label, x, y, a])
         if len(picked) == 5:             # deliberately few street names
             break
-    return {"box": [round(v, 6) for v in box], "names": picked, **layers}
+    return {"box": [round(v, 6) for v in box], "names": picked, "places": sorted(places), **layers}
 
 
 def main():
@@ -220,11 +236,12 @@ def main():
         jobs[slug] = (box, "street" if (box[2] - box[0]) * M <= 3500 else "district")
     # Overview leaves out Reading, which would shrink London to a corner.
     jobs["all"] = (bbox([(t["lat"], t["lon"]) for t in taps if t["lon"] > -0.7]), "overview")
+    jobs["central"] = (CENTRAL, "central")
     out = ROOT / "public/maps"
     out.mkdir(parents=True, exist_ok=True)
     elements = extract(files, jobs)
     for slug, (box, level) in jobs.items():
-        drawing = compile_map(elements[slug], box, level)
+        drawing = compile_map(elements[slug], box, level, CENTRAL_WIDTH if level == "central" else 1000)
         drawing["level"] = level
         if not any(drawing[x] for x in ("major", "street", "building", "river")):
             raise SystemExit(f"{slug}: nothing found, is a regional extract missing?")
