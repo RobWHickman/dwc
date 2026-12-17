@@ -136,8 +136,12 @@ function drawMap(g, d) {
   stroke(d.river, "#a9c6c4", d.level === "overview" ? 5 : 7);
   fill(d.building, "#dcab93", "#8c5a49");
   const roads = [[d.lane, far ? 1 : 3], [d.street, far ? 2 : 6], [d.major, d.level === "overview" ? 1 : far ? 3.5 : 10]];
-  for (const [list, w] of roads) stroke(list, "#5a4a3a", w + (far ? .8 : 1.4));
-  for (const [list, w] of roads) stroke(list, "#fdf8e8", w);
+  if (d.level === "overview") {
+    stroke(d.major, "#cdbf9f", .6); // faint roads, so that the river and the pins stand out
+  } else {
+    for (const [list, w] of roads) stroke(list, "#5a4a3a", w + (far ? .8 : 1.4));
+    for (const [list, w] of roads) stroke(list, "#fdf8e8", w);
+  }
   // One slim dashed line per track: keeps the viaducts visible without swamping the page.
   stroke(d.rail, "#3b3128", 1.6);
   g.setLineDash([3, 3]); stroke(d.rail, "#f3ead3", .7); g.setLineDash([]);
