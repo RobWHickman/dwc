@@ -249,11 +249,14 @@ function drawMap(g, d) {
   g.globalAlpha = .3; stroke(edge, "#b5654d", far ? 5 : 9); g.globalAlpha = 1;
   g.setLineDash([7, 3, 1.5, 3]); stroke(edge, "#8e4a38", 1.3); g.setLineDash([]);
   fill(d.building, "#dcab93", "#8c5a49");
-  const roads = [[d.lane, far ? 1 : 3], [d.street, far ? 2 : 6], [d.major, d.level === "overview" ? 1 : far ? 3.5 : 10]];
+  // Street maps cover 700 m to 2.4 km, so road widths shrink as the map takes in more ground.
+  const metres = (d.box[2] - d.box[0]) * 111320;
+  const k = far ? 1 : Math.max(.5, Math.min(1, 1100 / metres));
+  const roads = [[d.lane, far ? 1 : 3 * k], [d.street, far ? 2 : 6 * k], [d.major, far ? 3.5 : 10 * k]];
   if (d.level === "overview") {
     stroke(d.major, "#cdbf9f", .6); // faint roads, so that the river and the pins stand out
   } else {
-    for (const [list, w] of roads) stroke(list, "#5a4a3a", w + (far ? .8 : 1.4));
+    for (const [list, w] of roads) stroke(list, "#5a4a3a", w + (far ? .8 : 1.4 * k));
     for (const [list, w] of roads) stroke(list, "#fdf8e8", w);
   }
   // One slim dashed line per track: keeps the viaducts visible without swamping the page.
