@@ -3,6 +3,9 @@ import json, math, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASPECT = 390 / 500          # width / height of the map frame
+# The overview keeps only the rivers people navigate London by.
+THAMES = "River Thames"
+LEA = {"River Lea", "River Lee", "River Lea or Lee", "River Lee Navigation", "River Lea Navigation", "Lee Navigation"}
 M = 111320                  # metres per degree of latitude
 
 
@@ -22,7 +25,8 @@ def wanted(t, level):
     """Which features each level of detail draws. Water and green are handled as areas."""
     hw = t.get("highway", "")
     if level == "overview":
-        return hw.split("_")[0] in ("motorway", "trunk", "primary") or t.get("waterway") == "river"
+        named = t.get("waterway") in ("river", "canal") and t.get("name") in LEA | {THAMES}
+        return hw.split("_")[0] in ("motorway", "trunk", "primary") or named
     if t.get("railway") == "rail" or t.get("waterway") == "river":
         return True
     if level == "district":
@@ -114,7 +118,7 @@ def simplify(pts, tol):
     return simplify(pts[: idx + 1], tol)[:-1] + simplify(pts[idx:], tol)
 
 
-def compile_map(elements, box):
+def compile_map(elements, box, level):
     s, w, n, e = box
     k = math.cos(math.radians((s + n) / 2))
     scale = 1000 / ((e - w) * M * k)     # frame is 1000 units wide
@@ -123,7 +127,7 @@ def compile_map(elements, box):
         pts = [(round((lon - w) * M * k * scale), round((n - lat) * M * scale)) for lat, lon in line]
         return [v for p in simplify(pts, 1.5) for v in p]
 
-    layers = {x: [] for x in ("green", "water", "river", "building", "major", "street", "lane", "rail")}
+    layers = {x: [] for x in ("green", "water", "river", "tributary", "building", "major", "street", "lane", "rail")}
     names = {}
     for el in elements:
         t = el.get("tags", {})
@@ -138,6 +142,8 @@ def compile_map(elements, box):
             layer = "building"
         elif t.get("natural") == "water":
             continue                     # drawn from the assembled area
+        elif level == "overview" and t.get("name") in LEA:
+            layer = "tributary"
         elif t.get("waterway") == "river":
             layer = "river"
         elif t.get("railway") == "rail":
@@ -192,7 +198,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     elements = extract(files, jobs)
     for slug, (box, level) in jobs.items():
-        drawing = compile_map(elements[slug], box)
+        drawing = compile_map(elements[slug], box, level)
         drawing["level"] = level
         if not any(drawing[x] for x in ("major", "street", "building", "river")):
             raise SystemExit(f"{slug}: nothing found, is a regional extract missing?")

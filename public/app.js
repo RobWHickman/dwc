@@ -157,7 +157,14 @@ function drawMap(g, d) {
   const far = d.level !== "street";
   fill(d.green, "#c5cf9f", "#7d8a5a");
   fill(d.water, "#a9c6c4");
-  stroke(d.river, "#a9c6c4", d.level === "overview" ? 5 : 7);
+  if (d.level === "overview") {
+    // Banks first, then water, so that the joins between segments do not show.
+    const lea = d.tributary || [];
+    stroke(lea, "#6f9a9b", 3); stroke(d.river, "#6f9a9b", 7.5);
+    stroke(lea, "#a9c6c4", 1.8); stroke(d.river, "#a9c6c4", 6);
+  } else {
+    stroke(d.river, "#a9c6c4", 7);
+  }
   fill(d.building, "#dcab93", "#8c5a49");
   const roads = [[d.lane, far ? 1 : 3], [d.street, far ? 2 : 6], [d.major, d.level === "overview" ? 1 : far ? 3.5 : 10]];
   if (d.level === "overview") {
