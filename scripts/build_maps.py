@@ -9,20 +9,16 @@ LEA = {"River Lea", "River Lee", "River Lea or Lee", "River Lee Navigation", "Ri
 M = 111320                  # metres per degree of latitude
 
 
-def bbox(pts, pad=1.3):
+def bbox(pts):
     """(south, west, north, east) around the pins, padded and matched to the frame shape."""
     lat0 = (min(p[0] for p in pts) + max(p[0] for p in pts)) / 2
     lon0 = (min(p[1] for p in pts) + max(p[1] for p in pts)) / 2
     k = math.cos(math.radians(lat0))
     w = (max(p[1] for p in pts) - min(p[1] for p in pts)) * M * k
     h = (max(p[0] for p in pts) - min(p[0] for p in pts)) * M
-    h = max(h * pad, w * pad / ASPECT, 700)
+    h = max(h * 1.3, w * 1.3 / ASPECT, 700)
     w = h * ASPECT
     return (lat0 - h / 2 / M, lon0 - w / 2 / M / k, lat0 + h / 2 / M, lon0 + w / 2 / M / k)
-
-
-# South-west and north-east extremes of Greater London.
-LONDON = [(51.2868, -0.5104), (51.6919, 0.3340)]
 
 
 def is_london(t):
@@ -223,7 +219,7 @@ def main():
         box = bbox(pts)
         jobs[slug] = (box, "street" if (box[2] - box[0]) * M <= 3500 else "district")
     # Overview leaves out Reading, which would shrink London to a corner.
-    jobs["all"] = (bbox([(t["lat"], t["lon"]) for t in taps if t["lon"] > -0.7] + LONDON, 1.08), "overview")
+    jobs["all"] = (bbox([(t["lat"], t["lon"]) for t in taps if t["lon"] > -0.7]), "overview")
     out = ROOT / "public/maps"
     out.mkdir(parents=True, exist_ok=True)
     elements = extract(files, jobs)
