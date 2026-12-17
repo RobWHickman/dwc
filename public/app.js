@@ -1,10 +1,14 @@
 "use strict";
 const KEY = "dwc-2027-ticks";
 const RATINGS = "dwc-2027-ratings"; // kept apart, so an accidental untick keeps the stars
+const STAMPS = "dwc-2027-stamps"; // when each tick or rating last changed, to settle who is newer
+const PASS = "dwc-2027-pass";
 const W = 390, H = 500, M = 111320;
 const deck = document.getElementById("deck");
 const jump = document.getElementById("jump");
 let ticks = load(KEY), ratings = load(RATINGS), taps = [], cards = [], here = null;
+let stamps = load(STAMPS), pass = load(PASS).value || "";
+let syncNote = "", syncing = false, again = false, timer;
 
 function load(key) {
   try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
@@ -37,6 +41,7 @@ async function start() {
   }, { root: deck, rootMargin: "0px 50%" });
   cards.forEach(c => seen.observe(c.section));
   refresh();
+  sync();
 }
 
 function build(card, i) {
@@ -61,6 +66,7 @@ function build(card, i) {
   });
   const credit = el("div", { className: "credit", textContent: "© OpenStreetMap contributors" });
   const head = el("header", {}, el("h1", { textContent: card.title }), card.count);
+  if (card.overview) head.append(el("button", { className: "sync", onclick: askPass }));
   card.section = el("section", {}, el("div", { className: "frame" }, head, card.canvas, credit), list);
   card.section.dataset.i = i;
   deck.append(card.section);
@@ -72,7 +78,7 @@ function toggle(id) {
   if (ticks[id]) delete ticks[id];
   else ticks[id] = new Date().toISOString().slice(0, 10);
   save(KEY, ticks);
-  refresh();
+  changed("t", id);
 }
 
 // Tapping the current rating again clears it.
@@ -80,7 +86,79 @@ function rate(id, stars) {
   if (ratings[id] === stars) delete ratings[id];
   else ratings[id] = stars;
   save(RATINGS, ratings);
+  changed("r", id);
+}
+
+function changed(field, id) {
+  stamps[`${field}:${id}`] = Date.now();
+  save(STAMPS, stamps);
   refresh();
+  clearTimeout(timer);
+  timer = setTimeout(sync, 500);
+}
+
+// Ticks made before syncing existed have no stamp; time 1 lets anything newer win.
+const stamp = (field, id, value) => stamps[`${field}:${id}`] || (value ? 1 : 0);
+
+// Send everything this phone knows, then take back the merged copy. It is tiny.
+async function sync() {
+  if (!pass || !taps.length) return note(pass ? "" : "Sync phones");
+  if (syncing) { again = true; return; }
+  syncing = true;
+  note("Syncing…");
+  const changes = {};
+  for (const { id } of taps) {
+    const t = stamp("t", id, ticks[id]), r = stamp("r", id, ratings[id]);
+    if (t || r) changes[id] = { ...(t && { t: [ticks[id] || null, t] }), ...(r && { r: [ratings[id] || 0, r] }) };
+  }
+  try {
+    const res = await fetch("api/sync", { method: "POST", body: JSON.stringify({ changes }),
+      headers: { Authorization: `Bearer ${encodeURIComponent(pass)}` } });
+    if (res.ok) {
+      apply((await res.json()).state);
+      note(`Synced ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`);
+    } else {
+      note({ 401: "Wrong passphrase", 429: "Too many tries, wait 10 minutes", 503: "Sync not set up yet" }[res.status] || "Sync failed");
+    }
+  } catch { note("Offline, will sync later"); }
+  syncing = false;
+  if (again) { again = false; sync(); }
+}
+
+function apply(state) {
+  for (const [id, entry] of Object.entries(state)) {
+    for (const [field, target] of [["t", ticks], ["r", ratings]]) {
+      if (!entry[field]) continue;
+      const [value, at] = entry[field];
+      if (at < stamp(field, id, target[id])) continue; // changed here while the request was out
+      if (value) target[id] = value;
+      else delete target[id];
+      stamps[`${field}:${id}`] = at;
+    }
+  }
+  save(KEY, ticks);
+  save(RATINGS, ratings);
+  save(STAMPS, stamps);
+  refresh();
+}
+
+function note(text) {
+  syncNote = text || syncNote;
+  const button = document.querySelector(".sync");
+  if (button) button.textContent = `⇄ ${syncNote}`;
+}
+
+function askPass() {
+  const dialog = document.getElementById("ask"), input = document.getElementById("pass");
+  input.value = pass;
+  dialog.returnValue = "";
+  dialog.onclose = () => {
+    if (dialog.returnValue !== "ok") return;
+    pass = input.value.trim();
+    save(PASS, { value: pass });
+    sync();
+  };
+  dialog.showModal();
 }
 
 function refresh() {
@@ -275,3 +353,5 @@ document.getElementById("locate").onclick = () => {
 };
 
 start();
+addEventListener("online", sync);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });

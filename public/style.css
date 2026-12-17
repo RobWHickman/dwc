@@ -30,3 +30,8 @@ nav { display: flex; gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-b
 nav button, nav select { font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: 4px; min-height: 40px; }
 nav button { width: 44px; font-size: 20px; }
 nav select { flex: 1; min-width: 0; padding: 0 8px; }
+.sync { font: italic 12px Georgia, serif; background: none; border: 0; color: inherit; text-decoration: underline; padding: 6px 10px 0; }
+dialog { margin: auto; width: min(320px, 90vw); padding: 16px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); font: inherit; }
+dialog input { display: block; width: 100%; margin: 6px 0; padding: 8px; font-size: 16px; }
+dialog p { font-size: 12px; font-style: italic; margin-bottom: 10px; }
+dialog button { font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: 4px; padding: 6px 14px; }

@@ -4,5 +4,6 @@ Tick off London Beer Passport 2027 taprooms. Static site in `public/`, served by
 
 - Edit `data/taprooms.csv`, then run `python scripts/build_data.py`.
 - Maps are built from OpenStreetMap by the "Build maps" GitHub Action (`scripts/build_maps.py`).
-- Ticks are saved in the browser only, for now. Syncing between phones is not built yet.
-- Local preview: `python -m http.server -d public`
+- Ticks and ratings are saved in the browser and, with the passphrase, shared through a Durable Object (`src/worker.js`).
+- The passphrase is a Worker secret called `PASSPHRASE`, set in the Cloudflare dashboard. Never commit it.
+- Local preview: put `PASSPHRASE=anything` in `.dev.vars`, then `npx wrangler dev`.
