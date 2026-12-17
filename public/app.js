@@ -55,7 +55,7 @@ function build(card, i) {
       star.onclick = () => rate(t.id, s);
       stars.append(star);
     }
-    const li = el("li", {}, el("b", { textContent: n + 1 }), el("span", { textContent: t.name }), go, tick, stars);
+    const li = el("li", {}, el("b", { textContent: n + 1 }), el("span", { textContent: t.name }), stars, go, tick);
     card.items.set(t.id, li);
     list.append(li);
   });
@@ -90,6 +90,7 @@ function refresh() {
     jump.options[i].textContent = `${card.title} · ${done}/${card.taps.length}`;
     for (const [id, li] of card.items) {
       li.classList.toggle("done", !!ticks[id]);
+      li.querySelector(".stars").classList.toggle("rated", id in ratings);
       li.querySelectorAll(".stars button").forEach((b, n) => {
         const on = n < (ratings[id] || 0);
         b.classList.toggle("on", on);
