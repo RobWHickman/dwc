@@ -131,16 +131,21 @@ function draw() {
   fill(drawing.water, "#a9c6c4");
   stroke(drawing.river, "#a9c6c4", 2.5 * grow);
   stroke(drawing.boundary, "#8e4a38", 1.3);
-  stroke(drawing.major, "#8a7760", 1.1 * grow + .8);
-  stroke(drawing.major, "#fdf8e8", 1.1 * grow - .4);
-  stroke(drawing.rail, "#3b3128", 1);
+  const far = grow < 1.6; // zoomed out: faint lines only, so the river and pins stand out
+  if (far) {
+    stroke(drawing.major, "#cdbf9f", .6);
+  } else {
+    stroke(drawing.major, "#8a7760", 1.1 * grow + .8);
+    stroke(drawing.major, "#fdf8e8", 1.1 * grow - .4);
+  }
+  stroke(drawing.rail, far ? "#a2947c" : "#3b3128", far ? .6 : 1);
   // Area names, skipping any that would collide at this zoom.
   g.font = "italic 11px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
   const used = [];
   for (const [label, u, v] of drawing.places) {
-    const px = sx(u), py = sy(v), half = g.measureText(label).width / 2 + 6;
+    const px = sx(u), py = sy(v), half = g.measureText(label).width / 2 + (far ? 16 : 6);
     if (px < 0 || px > w || py < 0 || py > h) continue;
-    if (used.some(([qx, qy, qh]) => Math.abs(px - qx) < half + qh && Math.abs(py - qy) < 18)) continue;
+    if (used.some(([qx, qy, qh]) => Math.abs(px - qx) < half + qh && Math.abs(py - qy) < (far ? 36 : 18))) continue;
     used.push([px, py, half]);
     g.strokeStyle = "#f3ead3"; g.lineWidth = 3; g.strokeText(label, px, py);
     g.fillStyle = "#3b3128"; g.fillText(label, px, py);
