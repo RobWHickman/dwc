@@ -9,16 +9,37 @@ LEA = {"River Lea", "River Lee", "River Lea or Lee", "River Lee Navigation", "Ri
 M = 111320                  # metres per degree of latitude
 
 
-def bbox(pts):
+def bbox(pts, pad=1.3):
     """(south, west, north, east) around the pins, padded and matched to the frame shape."""
     lat0 = (min(p[0] for p in pts) + max(p[0] for p in pts)) / 2
     lon0 = (min(p[1] for p in pts) + max(p[1] for p in pts)) / 2
     k = math.cos(math.radians(lat0))
     w = (max(p[1] for p in pts) - min(p[1] for p in pts)) * M * k
     h = (max(p[0] for p in pts) - min(p[0] for p in pts)) * M
-    h = max(h * 1.3, w * 1.3 / ASPECT, 700)
+    h = max(h * pad, w * pad / ASPECT, 700)
     w = h * ASPECT
     return (lat0 - h / 2 / M, lon0 - w / 2 / M / k, lat0 + h / 2 / M, lon0 + w / 2 / M / k)
+
+
+# South-west and north-east extremes of Greater London.
+LONDON = [(51.2868, -0.5104), (51.6919, 0.3340)]
+
+
+def is_london(t):
+    return t.get("boundary") == "administrative" and t.get("name") == "Greater London"
+
+
+def clip(line, box):
+    """The runs of a line that touch the box, so a map only carries its own stretch of boundary."""
+    runs, run = [], []
+    for a, b in zip(line, line[1:]):
+        if overlaps([a, b], box):
+            run = run or [a]
+            run.append(b)
+        elif run:
+            runs.append(run)
+            run = []
+    return runs + [run] if run else runs
 
 
 def wanted(t, level):
@@ -60,12 +81,18 @@ def extract(files, jobs):
             if keep and overlaps(line, box):
                 found[slug][key] = element
 
-    keys = osmium.filter.KeyFilter("highway", "building", "railway", "natural", "leisure", "landuse", "waterway")
+    keys = osmium.filter.KeyFilter("highway", "building", "railway", "natural", "leisure", "landuse", "waterway", "boundary")
     for path in files:
         print("reading", path, flush=True)
         for obj in osmium.FileProcessor(str(path)).with_areas().with_filter(keys):
             tags = {t.k: t.v for t in obj.tags}
-            if obj.is_way():
+            if obj.is_area() and is_london(tags):
+                for i, ring in enumerate(obj.outer_rings()):
+                    line = [(n.lat, n.lon) for n in ring]
+                    for slug, (box, _) in jobs.items():
+                        for j, run in enumerate(clip(line, box)):
+                            found[slug][("b", i, j)] = {"type": "boundary", "geometry": run}
+            elif obj.is_way():
                 line = [(n.lat, n.lon) for n in obj.nodes if n.location.valid()]
                 if len(line) > 1:
                     share(("w", obj.id), line, tags, {"type": "way", "tags": tags,
@@ -127,9 +154,12 @@ def compile_map(elements, box, level):
         pts = [(round((lon - w) * M * k * scale), round((n - lat) * M * scale)) for lat, lon in line]
         return [v for p in simplify(pts, 1.5) for v in p]
 
-    layers = {x: [] for x in ("green", "water", "river", "tributary", "building", "major", "street", "lane", "rail")}
+    layers = {x: [] for x in ("boundary", "green", "water", "river", "tributary", "building", "major", "street", "lane", "rail")}
     names = {}
     for el in elements:
+        if el["type"] == "boundary":
+            layers["boundary"].append(project(el["geometry"]))
+            continue
         t = el.get("tags", {})
         if el["type"] == "relation":
             layers["water" if t.get("natural") == "water" else "green"] += [project(r) for r in rings(el.get("members", []))]
@@ -193,7 +223,7 @@ def main():
         box = bbox(pts)
         jobs[slug] = (box, "street" if (box[2] - box[0]) * M <= 3500 else "district")
     # Overview leaves out Reading, which would shrink London to a corner.
-    jobs["all"] = (bbox([(t["lat"], t["lon"]) for t in taps if t["lon"] > -0.7]), "overview")
+    jobs["all"] = (bbox([(t["lat"], t["lon"]) for t in taps if t["lon"] > -0.7] + LONDON, 1.08), "overview")
     out = ROOT / "public/maps"
     out.mkdir(parents=True, exist_ok=True)
     elements = extract(files, jobs)

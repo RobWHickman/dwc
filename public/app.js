@@ -165,6 +165,10 @@ function drawMap(g, d) {
   } else {
     stroke(d.river, "#a9c6c4", 7);
   }
+  // Greater London: a soft band with a dot-and-dash line, beneath buildings and roads.
+  const edge = d.boundary || [];
+  g.globalAlpha = .3; stroke(edge, "#b5654d", far ? 5 : 9); g.globalAlpha = 1;
+  g.setLineDash([7, 3, 1.5, 3]); stroke(edge, "#8e4a38", 1.3); g.setLineDash([]);
   fill(d.building, "#dcab93", "#8c5a49");
   const roads = [[d.lane, far ? 1 : 3], [d.street, far ? 2 : 6], [d.major, d.level === "overview" ? 1 : far ? 3.5 : 10]];
   if (d.level === "overview") {
