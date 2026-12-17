@@ -1,0 +1,83 @@
+brewery,taproom,pub,page,postcode,lat,lon,cluster,print_name,visited,coords_source,metres_from_postcode,signature_style
+german kraft,mayfair,,35,W1K 6ZA,51.513000,-0.153170,Central,,N,postcode centre,0,
+fullers,chiswick,griffin brewery,34,W4 2QB,51.487250,-0.249770,West,,N,OpenStreetMap venue,,
+bohem,islington,packington arms,17,N1 7EA,51.535920,-0.096610,Angel to Shoreditch,,N,OpenStreetMap venue,13,
+brewhouse and kitchen,highbury,,21,N5 1JJ,51.545974,-0.102211,Holloway & Highbury,Highbury\nBrewhouse,N,2026 sheet,67,lager
+hammerton,highbury,house of hammerton,42,N7 8LT,51.547946,-0.106277,Holloway & Highbury,House of Hammerton,N,2026 sheet,50,stout
+hammerton,caledonian road,hammerton taproom,41,N7 8XH,51.542795,-0.115628,Holloway & Highbury,Hammerton Taproom,N,2026 sheet,94,stout
+two tribes,caledonian road,,81,N7 9AH,51.543030,-0.123040,Holloway & Highbury,Two Tribes\nCampfire,N,OpenStreetMap venue,66,pale ale
+werewolf,camden,,83,NW1 0SR,51.541357,-0.137031,Camden,Werewolf\nBrewery,N,2026 sheet,33,pale ale
+3 locks,camden,,6,NW1 8NX,51.542006,-0.143178,Camden,3 Locks\nTaproom,N,2026 sheet,72,pale ale
+camden town,camden,,26,NW5 3ED,51.546780,-0.146916,Camden,Camden\nBeerhall,N,2026 sheet,55,lager
+florentia,,,33,N4 1TD,51.576640,-0.088430,Harringay & Tottenham,,N,postcode centre,0,
+bohem,crouch hill,nicholas nickleby,16,N4 4ED,51.574093,-0.112610,Harringay & Tottenham,,N,2026 sheet,95,lager
+muswell hillbilly,muswell hill,,53,N10 3NP,51.590543,-0.143990,Muswell Hill & North,,N,2026 sheet,12,pale ale
+muswell hillbilly,bounds green,hillbilly social,54,N22 8NE,51.606451,-0.118071,Muswell Hill & North,,N,2026 sheet,19,pale ale
+bohem,bounds green,,15,N22 8NQ,51.606495,-0.118953,Muswell Hill & North,,N,2026 sheet,47,lager
+london brewing,woodside,,48,N12 9QH,51.615284,-0.176663,Muswell Hill & North,,N,2026 sheet,37,pale ale
+perivale,perivale,,56,UB6 7PQ,51.543063,-0.323524,West,,N,2026 sheet,54,pale ale
+creative juices,rickmansworth,,28,WD3 9XQ,51.628230,-0.508450,West,,N,2026 sheet,99,pale ale
+bohem,,rag fair inn,19,E1 8LG,51.510390,-0.070490,Tower Hill & Docklands,,N,postcode centre,0,
+lockdown room,canning town,city island,78,E14 0SY,51.513491,0.006477,Tower Hill & Docklands,,N,2026 sheet,14,lager
+lockdown room,canary wharf,,77,E22 3AA,51.503070,-0.011190,Tower Hill & Docklands,,N,OpenStreetMap venue,54,
+mikkeller,,brewpub,50,EC1R 4QL,51.525970,-0.109220,Angel to Shoreditch,,N,OpenStreetMap venue,22,
+mikkeller,,bar,51,E2 7NS,51.527330,-0.076950,Angel to Shoreditch,,N,OpenStreetMap venue,21,
+great beyond,hoxton,,38,E2 8HP,51.529297,-0.077021,Angel to Shoreditch,Great Beyond\nBrewing\nCompany,N,2026 sheet,12,sour
+pretty decent,bethnal green,victoria park taproom,62,E3 5SN,51.531847,-0.041760,Dalston & London Fields,Pretty Decent\nBethnal Green\nTaproom,N,2026 sheet,25,pale ale
+signature,haggerston,,68,E8 4EA,51.536700,-0.075690,Dalston & London Fields,Signature Brew\nHaggerston,N,OpenStreetMap venue,171,pale ale
+five points,london fields,,76,E8 4RG,51.536534,-0.057384,Dalston & London Fields,Five Points\nBrewing Company,N,2026 sheet,29,pale ale
+saint monday,london fields,,63,E8 3RR,51.538790,-0.058411,Dalston & London Fields,Saint Monday\nBrewery,N,2026 sheet,38,pale ale
+hackney church,hackney,,39,E8 1DU,51.547360,-0.052430,Dalston & London Fields,Hackney Church\nBrew Co.,N,OpenStreetMap venue,52,lager
+40ft,dalston,,7,E8 3DP,51.547017,-0.074706,Dalston & London Fields,40ft Brewery,N,2026 sheet,23,pilsner
+tap east,stratford,,74,E20 1EE,51.544070,-0.008860,Walthamstow to Stratford,Tap\nEast,N,OpenStreetMap venue,6,pale ale
+pretty decent,wanstead,forest gate taproom,61,E7 9EF,51.556366,0.017718,Walthamstow to Stratford,Pretty Decent\nForest Gate Taproom,N,2026 sheet,32,pale ale
+gravity well,leyton,,37,E10 6JT,51.569710,-0.007740,Walthamstow to Stratford,Gravity\nWell,N,OpenStreetMap venue,105,pale ale
+pillars,walthamstow,,57,E17 9HQ,51.583457,-0.008312,Walthamstow to Stratford,Pillars,N,2026 sheet,50,lager
+pillars,walthamstow,malt haus,58,E17 9HQ,51.583890,-0.008110,Walthamstow to Stratford,,N,postcode centre,0,lager
+exale,blackhorse road,,31,E17 5QJ,51.592767,-0.040950,Blackhorse Road,Exale\nBrewing,N,2026 sheet,78,pale ale
+pretty decent,blackhorse road,blackhorse road taproom,60,E17 5QJ,51.591880,-0.041490,Blackhorse Road,,N,passport map pin,109,pale ale
+signature,blackhorse road,,67,E17 5QJ,51.591650,-0.043080,Blackhorse Road,,N,OpenStreetMap venue,145,pale ale
+40ft,blackhorse road,,8,E17 5RB,51.595699,-0.041085,Blackhorse Road,,N,2026 sheet,88,pilsner
+east london,blackhorse road,,30,E17 5RB,51.595626,-0.041912,Blackhorse Road,,N,2026 sheet,37,stout
+hackney church,blackhorse road,,40,E17 6DJ,51.590650,-0.040570,Blackhorse Road,,N,OpenStreetMap venue,156,lager
+pressure drop,tottenham,,59,N17 9QP,51.590299,-0.057997,Harringay & Tottenham,,N,2026 sheet,81,pale ale
+battersea,battersea,,11,SW11 8AB,51.482850,-0.147040,Battersea & Stockwell,Battersea\nBrewery,N,OpenStreetMap venue,37,pale ale
+live fast,,,46,SW11 8NE,51.478340,-0.148110,Battersea & Stockwell,,N,postcode centre,0,
+mondo,battersea,,52,SW8 4UG,51.474630,-0.140320,Battersea & Stockwell,Mondo\nBrewing,N,OpenStreetMap venue,94,pale ale
+distortion,clapham,,29,SW8 3DH,51.470447,-0.139170,Battersea & Stockwell,Distortion\nBrew Co.,N,2026 sheet,94,pale ale
+bohem,wandsworth,the queens arms,18,SW8 3SS,51.468190,-0.149290,Battersea & Stockwell,Bohem @ The\nQueen's Arms,N,OpenStreetMap venue,98,lager
+london beer lab,brixton,,47,SW9 8BP,51.463927,-0.116747,Brixton & Herne Hill,London Beer Lab,N,2026 sheet,76,pale ale
+supercute,brixton,taproom,73,SW9 8LD,51.462010,-0.113780,Brixton & Herne Hill,,N,OpenStreetMap venue,41,pale ale
+brixton,brixton,,22,SW9 8PF,51.463510,-0.109340,Brixton & Herne Hill,Brixton\nBrewery,N,passport map pin,14,lager
+supercute,brixton,brewhouse,72,SW9 8RR,51.464659,-0.103319,Brixton & Herne Hill,Supercute\nBrewhouse,N,2026 sheet,49,pale ale
+lockdown room,wandsworth,,79,SW18 1HT,51.461780,-0.190330,Wandsworth & Wimbledon,,N,postcode centre,0,
+sambrooks,wandsworth,,66,SW18 1UR,51.457127,-0.192493,Wandsworth & Wimbledon,Sambrook's\nBrewery,N,2026 sheet,18,pilsner
+wimbledon,tooting,,84,SW19 2PT,51.413237,-0.174533,Wandsworth & Wimbledon,,N,2026 sheet,50,pale ale
+thames side,staines,,75,TW18 4UW,51.435539,-0.514417,Windsor & Staines,,N,2026 sheet,27,pale ale
+indie rabble,windsor,,45,SL4 1QZ,51.483520,-0.611690,Windsor & Staines,,N,OpenStreetMap venue,150,pilsner
+two flints,windsor,,80,SL4 1QZ,51.483520,-0.611480,Windsor & Staines,,N,passport map pin,165,pale ale
+windsor and eton,windsor,,85,SL4 1SE,51.484500,-0.617580,Windsor & Staines,,N,OpenStreetMap venue,133,pilsner
+siren,reading,,69,RG1 1HP,51.456705,-0.974250,Reading,,N,2026 sheet,75,
+zero degrees,reading,,87,RG1 2LR,51.453643,-0.973451,Reading,,N,2026 sheet,26,lager
+brewdog,waterloo,,20,SE1 7BH,51.502180,-0.115480,Central,,N,OpenStreetMap venue,234,
+southwark,bermondsey,,71,SE1 2EZ,51.500544,-0.076748,Bermondsey,,N,2026 sheet,42,pale ale
+anspach and hobday,bermondsey,the arch house,10,SE1 2HH,51.498661,-0.073245,Bermondsey,,N,2026 sheet,58,porter
+fabal,bermondsey,fabal beerhall,32,SE1 2AN,51.499380,-0.074740,Bermondsey,,N,OpenStreetMap venue,242,lager
+hiver,bermondsey,,43,SE1 3NY,51.498867,-0.074901,Bermondsey,,N,2026 sheet,51,mead
+against the grain,bermondsey,,9,SE16 3RA,51.497690,-0.072630,Bermondsey,,N,2026 sheet,30,cider
+bianca road,bermondsey,,12,SE16 3RA,51.497359,-0.072050,Bermondsey,,N,2026 sheet,28,pale ale
+big hug,bermondsey,,13,SE16 3RA,51.497780,-0.072660,Bermondsey,,N,OpenStreetMap venue,37,
+cloudwater,bermondsey,,27,SE16 3RA,51.497707,-0.072763,Bermondsey,,N,2026 sheet,40,pale ale
+mash paddle,bermondsey,,49,SE16 3RA,51.497012,-0.071328,Bermondsey,,N,2026 sheet,89,lager
+small beer,surrey quays,,70,SE16 3DH,51.485790,-0.058900,Deptford to Woolwich,,N,OpenStreetMap venue,263,pale ale
+orbit,elephant and castle,,55,SE17 3HD,51.485162,-0.095642,Central,Orbit\nBeers,N,2026 sheet,57,lager
+salt,deptford,,64,SE8 4BX,51.477953,-0.026827,Deptford to Woolwich,,N,2026 sheet,35,lager
+villages,deptford,,82,SE8 4NT,51.478349,-0.024041,Deptford to Woolwich,,N,2026 sheet,51,pale ale
+birdhouse,herne hill,,14,SE24 9AJ,51.452070,-0.100980,Brixton & Herne Hill,Bird House\nBrewery,N,OpenStreetMap venue,180,lager
+bullfinch,herne hill,,25,SE24 9EH,51.448405,-0.102308,Brixton & Herne Hill,Bullfinch\nBrewery,N,2026 sheet,84,pale ale
+brockley,brockley,harcourt taproom,23,SE4 2AJ,51.462153,-0.036334,South East,,N,2026 sheet,16,red ale
+brockley,hither green,hither green taproom,24,SE12 0TX,51.449660,0.009720,South East,,N,passport map pin,158,red ale
+zero degrees,blackheath,,86,SE3 0TJ,51.467303,0.008508,Deptford to Woolwich,,N,2026 sheet,36,fruit beer
+gipsy hill,gipsy hill,,36,SE27 9SF,51.428760,-0.089026,South East,,N,2026 sheet,60,lager
+ignition,sydenham,,44,SE26 5QF,51.426157,-0.051701,South East,,N,2026 sheet,24,pale ale
+salt,woolwich,,65,SE18 6GD,51.492360,0.071760,Deptford to Woolwich,,N,OpenStreetMap venue,84,pale ale
